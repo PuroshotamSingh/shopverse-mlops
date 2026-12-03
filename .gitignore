@@ -4,3 +4,4 @@ mlartifacts/
 __pycache__/
 logs/
 .env
+.env.*

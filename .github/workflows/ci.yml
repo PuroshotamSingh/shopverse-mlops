@@ -1,6 +1,6 @@
 # ============================================================
-# PURPOSE: CI -- test every push; on main, build, smoke-test
-# and publish the image to GitHub Container Registry.
+# PURPOSE: CI/CD -- test every push; on main build, smoke-test,
+# publish to ghcr.io, deploy to Render and verify the live API.
 # ============================================================
 name: CI
 
@@ -10,7 +10,7 @@ on:
 
 permissions:
   contents: read
-  packages: write            # needed to push images to ghcr.io
+  packages: write
 
 jobs:
   test:
@@ -18,30 +18,25 @@ jobs:
     steps:
       - name: Check out the code
         uses: actions/checkout@v7
-
       - name: Set up Python (same version as the Dockerfile)
         uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
-
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
-
       - name: Run tests
         run: pytest -v
 
   build-and-push:
-    needs: test                                   # runs only if every test passed
+    needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the code
         uses: actions/checkout@v7
-
-      - name: Build the image
-        run: docker build -t churn-api:ci .
-
+      - name: Build the image (with the commit SHA inside)
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t churn-api:ci .
       - name: Smoke test the running container
         env:
           API_KEY: ${{ secrets.API_KEY }}
@@ -52,14 +47,12 @@ jobs:
           curl -sf -X POST http://localhost:8080/predict \
                -H "Content-Type: application/json" -H "X-API-Key: $API_KEY" \
                -d @tests/single_request.json
-
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Tag and push the image
         run: |
           OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
@@ -68,3 +61,47 @@ jobs:
           docker tag churn-api:ci $IMAGE:${{ github.sha }}
           docker push $IMAGE:latest
           docker push $IMAGE:${{ github.sha }}
+
+  deploy:
+    needs: build-and-push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Ask Render to deploy this commit's image
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          IMAGE="ghcr.io/$OWNER/shopverse-churn-api:${{ github.sha }}"
+          ENCODED=$(python3 -c "import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=''))" "$IMAGE")
+          curl -sf -X POST "$HOOK&imgURL=$ENCODED" > /dev/null
+          echo "Deploy requested for $IMAGE"
+
+      - name: Wait until the live API runs this commit
+        env:
+          RENDER_URL: ${{ vars.RENDER_URL }}
+        run: |
+          for i in $(seq 1 40); do
+            LIVE=$(curl -s "$RENDER_URL/health" | python3 -c "import sys, json; print(json.load(sys.stdin).get('git_sha', ''))" 2>/dev/null || true)
+            if [ "$LIVE" = "${{ github.sha }}" ]; then echo "Live version: $LIVE"; exit 0; fi
+            echo "Waiting... live version is '$LIVE'"
+            sleep 15
+          done
+          echo "The new version was not live after 10 minutes"
+          exit 1
+
+      - name: Smoke test the live API
+        env:
+          RENDER_URL: ${{ vars.RENDER_URL }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: |
+          curl -sf -X POST "$RENDER_URL/predict" \
+               -H "Content-Type: application/json" -H "X-API-Key: $RENDER_API_KEY" \
+               -d @tests/single_request.json
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$RENDER_URL/predict" \
+               -H "Content-Type: application/json" -d @tests/single_request.json)
+          echo "Without a key: $CODE"
+          test "$CODE" = "401"

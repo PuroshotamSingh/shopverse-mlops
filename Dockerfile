@@ -30,4 +30,6 @@ ENV MODEL_DIR=/app/model \
 
 # 8. Document the port and start the API
 EXPOSE 8000
+ARG GIT_SHA=dev
+ENV GIT_SHA=$GIT_SHA
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

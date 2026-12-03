@@ -94,7 +94,8 @@ def health():
     body = {"status": "ok" if model is not None else "model_not_loaded",
             "model_loaded": model is not None,
             "model_name": model_info.get("name"),
-            "model_version": model_info.get("version")}
+            "model_version": model_info.get("version"),
+            "git_sha": os.getenv("GIT_SHA", "dev")}
     return JSONResponse(status_code=200 if model is not None else 503, content=body)
 
 
