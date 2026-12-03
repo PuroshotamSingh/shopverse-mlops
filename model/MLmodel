@@ -1,0 +1,23 @@
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.11.5
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types:
+    - numpy.dtype
+    - sklearn.tree._tree.Tree
+mlflow_version: 3.18.0
+model_id: null
+model_size_bytes: 201052
+model_uuid: 2ccdd548ebe047a689cd352c8b1d6dcb
+prompts: null
+utc_time_created: '2026-12-02 19:05:21.043656'

@@ -1,0 +1,8 @@
+.venv/
+mlflow.db
+mlartifacts/
+logs/
+__pycache__/
+*.ipynb
+.git/
+.env

@@ -1,0 +1,117 @@
+{
+  "single_high_risk": {
+    "customer_id": "C90001",
+    "city_tier": 2,
+    "membership": "Free",
+    "payment_method": "COD",
+    "tenure_months": 4,
+    "orders_90d": 1,
+    "avg_order_value": 650,
+    "days_since_last_order": 58,
+    "support_tickets_90d": 3,
+    "discount_usage_pct": 62,
+    "app_sessions_per_week": 0.8,
+    "returns_90d": 0
+  },
+  "single_low_risk": {
+    "customer_id": "C90002",
+    "city_tier": 1,
+    "membership": "Plus",
+    "payment_method": "UPI",
+    "tenure_months": 38,
+    "orders_90d": 9,
+    "avg_order_value": 1850,
+    "days_since_last_order": 6,
+    "support_tickets_90d": 0,
+    "discount_usage_pct": 18,
+    "app_sessions_per_week": 6.5,
+    "returns_90d": 1
+  },
+  "batch": {
+    "customers": [
+      {
+        "customer_id": "C90101",
+        "city_tier": 3,
+        "membership": "Free",
+        "payment_method": "COD",
+        "tenure_months": 7,
+        "orders_90d": 2,
+        "avg_order_value": 720,
+        "days_since_last_order": 41,
+        "support_tickets_90d": 2,
+        "discount_usage_pct": 48,
+        "app_sessions_per_week": 1.5,
+        "returns_90d": 0
+      },
+      {
+        "customer_id": "C90102",
+        "city_tier": 1,
+        "membership": "Plus",
+        "payment_method": "Card",
+        "tenure_months": 25,
+        "orders_90d": 7,
+        "avg_order_value": 2100,
+        "days_since_last_order": 9,
+        "support_tickets_90d": 1,
+        "discount_usage_pct": 22,
+        "app_sessions_per_week": 5.2,
+        "returns_90d": 1
+      },
+      {
+        "customer_id": "C90103",
+        "city_tier": 2,
+        "membership": "Free",
+        "payment_method": "UPI",
+        "tenure_months": 14,
+        "orders_90d": 3,
+        "avg_order_value": null,
+        "days_since_last_order": 27,
+        "support_tickets_90d": 1,
+        "discount_usage_pct": 35,
+        "app_sessions_per_week": 2.8,
+        "returns_90d": 0
+      },
+      {
+        "customer_id": "C90104",
+        "city_tier": 2,
+        "membership": "Free",
+        "payment_method": null,
+        "tenure_months": 3,
+        "orders_90d": 1,
+        "avg_order_value": 540,
+        "days_since_last_order": 66,
+        "support_tickets_90d": 4,
+        "discount_usage_pct": 71,
+        "app_sessions_per_week": null,
+        "returns_90d": 0
+      },
+      {
+        "customer_id": "C90105",
+        "city_tier": 1,
+        "membership": "Plus",
+        "payment_method": "UPI",
+        "tenure_months": 52,
+        "orders_90d": 12,
+        "avg_order_value": 1490,
+        "days_since_last_order": 3,
+        "support_tickets_90d": 0,
+        "discount_usage_pct": 15,
+        "app_sessions_per_week": 8,
+        "returns_90d": 2
+      }
+    ]
+  },
+  "invalid": {
+    "customer_id": "C90009",
+    "city_tier": 2,
+    "membership": "Gold",
+    "payment_method": "UPI",
+    "tenure_months": -5,
+    "orders_90d": 2,
+    "avg_order_value": 900,
+    "support_tickets_90d": 1,
+    "discount_usage_pct": 30,
+    "app_sessions_per_week": 2,
+    "returns_90d": 0
+  }
+}
