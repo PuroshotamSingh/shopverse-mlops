@@ -1,0 +1,70 @@
+# ============================================================
+# PURPOSE: CI -- test every push; on main, build, smoke-test
+# and publish the image to GitHub Container Registry.
+# ============================================================
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+  packages: write            # needed to push images to ghcr.io
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python (same version as the Dockerfile)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run tests
+        run: pytest -v
+
+  build-and-push:
+    needs: test                                   # runs only if every test passed
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t churn-api:ci .
+
+      - name: Smoke test the running container
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+        run: |
+          docker run -d --name api -p 8080:8000 -e API_KEY="$API_KEY" churn-api:ci
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/health && break; sleep 2; done
+          curl -sf http://localhost:8080/health
+          curl -sf -X POST http://localhost:8080/predict \
+               -H "Content-Type: application/json" -H "X-API-Key: $API_KEY" \
+               -d @tests/single_request.json
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag and push the image
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          IMAGE=ghcr.io/$OWNER/shopverse-churn-api
+          docker tag churn-api:ci $IMAGE:latest
+          docker tag churn-api:ci $IMAGE:${{ github.sha }}
+          docker push $IMAGE:latest
+          docker push $IMAGE:${{ github.sha }}
