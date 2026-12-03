@@ -21,7 +21,7 @@ THRESHOLD = float(os.getenv("THRESHOLD", "0.5"))
 NUMERIC = ["tenure_months", "orders_90d", "avg_order_value", "days_since_last_order",
            "support_tickets_90d", "discount_usage_pct", "app_sessions_per_week", "returns_90d"]
 
-app = FastAPI(title="ShopVerse Churn API", version="1.0.0")
+app = FastAPI(title="ShopVerse Churn API", version="1.0.1")
 
 # ============================================================
 # PURPOSE: API KEY -- read the secret from the environment only.
