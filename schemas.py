@@ -27,7 +27,7 @@ class CustomerFeatures(BaseModel):
 
 
 class BatchRequest(BaseModel):
-    customers: list[CustomerFeatures] = Field(min_length=1, max_length=100)
+    customers: list[CustomerFeatures] = Field(min_length=1, max_length=3)
 
 
 class PredictionResponse(BaseModel):
